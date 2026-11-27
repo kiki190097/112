@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbf0e2"/>
+      <stop offset="45%" stop-color="#f0d9bd"/>
+      <stop offset="100%" stop-color="#d8b28d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="28%" cy="22%" r="72%">
+      <stop offset="0%" stop-color="#fffaf3" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#fffaf3" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="82%" cy="82%" r="62%">
+      <stop offset="0%" stop-color="#c98f5f" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#c98f5f" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="45"/>
+    </filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#base)"/>
+  <rect width="1600" height="900" fill="url(#glow)"/>
+  <rect width="1600" height="900" fill="url(#glow2)"/>
+  <g filter="url(#soft)" opacity="0.55">
+    <circle cx="280" cy="720" r="150" fill="#f6dbb9"/>
+    <circle cx="1280" cy="200" r="190" fill="#e9c49a"/>
+    <circle cx="880" cy="850" r="130" fill="#dfae80"/>
+  </g>
+  <rect width="1600" height="900" filter="url(#grain)" opacity="0.055"/>
+</svg>

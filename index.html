@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>擬人聊天室</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: #4a3728;
+      background: #f2e2cf url("assets/milk-tea-bg.svg") center center / cover no-repeat fixed;
+      font: 15px/1.5 Inter, "PingFang TC", "Microsoft JhengHei", ui-sans-serif, system-ui, sans-serif;
+    }
+    main {
+      display: grid;
+      grid-template-rows: auto 1fr auto auto;
+      width: min(880px, 100%);
+      height: 100dvh;
+      margin: auto;
+      background: rgba(255, 251, 246, 0.76);
+      border-radius: 16px;
+      box-shadow: 0 12px 40px rgba(120, 84, 56, 0.14);
+      overflow: hidden;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+    header { padding: 14px 16px; border-bottom: 1px solid #e6d5c3; background: rgba(247, 237, 226, 0.85); }
+    h1 { margin: 0; font-size: 15px; font-weight: 600; color: #5b3f2e; }
+    header p { margin: 4px 0 0; color: #8a6e5c; font-size: 12px; }
+    header a { color: #a56f43; }
+    code { color: #7a5b45; overflow-wrap: anywhere; }
+    details { margin-top: 10px; }
+    summary { color: #8a6e5c; font-size: 12px; cursor: pointer; }
+    summary:hover { color: #a56f43; }
+    .field { margin-top: 10px; }
+    .field label { display: block; margin-bottom: 4px; color: #8a6e5c; font-size: 12px; }
+    #system {
+      width: 100%;
+      min-height: 76px;
+      padding: 8px 10px;
+      border: 1px solid #ddc8b2;
+      border-radius: 8px;
+      background: rgba(255, 253, 249, 0.85);
+      color: #4a3728;
+      font: inherit;
+      font-size: 13px;
+      resize: vertical;
+    }
+    #reasoning {
+      padding: 6px 8px;
+      border: 1px solid #ddc8b2;
+      border-radius: 8px;
+      background: #fffaf4;
+      color: #4a3728;
+      font: inherit;
+      font-size: 13px;
+    }
+    #chat { padding: 20px 16px; overflow-y: auto; }
+    .message {
+      max-width: 80%;
+      margin: 0 0 14px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      box-shadow: 0 2px 8px rgba(120, 84, 56, 0.08);
+    }
+    .assistant { background: rgba(255, 252, 247, 0.92); }
+    .user { margin-left: auto; color: #fff; background: #b0835f; }
+    .error { color: #8b2e2e; background: #f6dcd2; }
+    .pending { color: #9a7f6c; font-style: italic; }
+    .reasoning {
+      margin-bottom: 8px;
+      padding-left: 9px;
+      border-left: 2px solid #d9c1aa;
+      color: #8a6e5c;
+      font-size: 13px;
+      font-style: italic;
+    }
+    form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      padding: 14px 16px;
+      border-top: 1px solid #e6d5c3;
+      background: rgba(247, 237, 226, 0.85);
+    }
+    textarea {
+      min-height: 60px;
+      padding: 10px 12px;
+      border: 1px solid #ddc8b2;
+      border-radius: 10px;
+      background: #fffdf9;
+      color: #4a3728;
+      font: inherit;
+      resize: vertical;
+    }
+    button {
+      padding: 10px 20px;
+      color: #fff;
+      background: #b0835f;
+      border: 0;
+      border-radius: 10px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      align-self: end;
+      transition: background 0.2s ease;
+    }
+    button:hover { background: #9c6f4e; }
+    button:disabled { opacity: 0.5; cursor: wait; }
+    textarea:focus, button:focus-visible, select:focus-visible, summary:focus-visible, #system:focus {
+      outline: 2px solid #c5966f;
+      outline-offset: 2px;
+    }
+    #status { min-height: 32px; margin: 0; padding: 0 16px 12px; color: #8a6e5c; font-size: 12px; background: rgba(247, 237, 226, 0.85); }
+    #status.busy::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      margin-right: 8px;
+      vertical-align: -1px;
+      border: 2px solid #e2cdb8;
+      border-top-color: #b0835f;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-color-scheme: dark) {
+      :root { color-scheme: dark; }
+      body { color: #efe0cd; background: #2d231b; }
+      main { background: rgba(48, 37, 29, 0.88); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3); }
+      header, form, #status { background: rgba(40, 31, 24, 0.92); border-color: #584434; }
+      h1 { color: #f0dcc4; }
+      header p, #status, .pending, summary, .field label, .reasoning { color: #c2a68c; }
+      summary:hover { color: #e3b98f; }
+      header a, code { color: #d9ad82; }
+      #system, textarea, #reasoning { color: #f5e7d7; background: #3a2d23; border-color: #6b523e; }
+      .assistant { background: rgba(58, 45, 35, 0.95); }
+      .user { background: #a87c58; }
+      .error { color: #f6c9bd; background: #5c2a22; }
+      .reasoning { border-color: #6b523e; }
+      #status.busy::before { border-color: #6b523e; border-top-color: #d9ad82; }
+    }
+    @media (max-width: 620px) {
+      .message { max-width: 92%; }
+      form { grid-template-columns: 1fr; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>擬人聊天室</h1>
+      <p>
+        這是託管端點 <code>https://api.lessthanthreeai.com/v1</code> 的即時展示。
+      </p>
+      <details>
+        <summary>設定</summary>
+        <div class="field">
+          <label for="system">系統提示詞</label>
+          <textarea id="system"
+            placeholder="選填。設定對話的身分、場景或關係。"></textarea>
+        </div>
+        <div class="field">
+          <label for="reasoning">思考程度</label>
+          <select id="reasoning">
+            <option value="off">關閉（最快，預設）</option>
+            <option value="low">低</option>
+            <option value="medium">中</option>
+            <option value="high">高</option>
+          </select>
+        </div>
+      </details>
+    </header>
+
+    <div id="chat" aria-live="polite"></div>
+
+    <form id="form">
+      <textarea id="prompt" required aria-label="訊息" placeholder="輸入訊息…"></textarea>
+      <button id="send" type="submit">送出</button>
+    </form>
+
+    <p id="status" aria-live="polite"></p>
+  </main>
+
+  <script>
+    const API = "https://api.lessthanthreeai.com/v1";
+    const MODEL = "gemma-4-31b-humanlike-chat";
+    const INTRO = "說點什麼吧。推論工作站啟動時，第一則回覆可能需要幾分鐘。";
+    const MAX_TOKENS = { off: 512, low: 4096, medium: 4096, high: 8192 };
+
+    const chat = document.querySelector("#chat");
+    const form = document.querySelector("#form");
+    const prompt = document.querySelector("#prompt");
+    const send = document.querySelector("#send");
+    const status = document.querySelector("#status");
+    const system = document.querySelector("#system");
+    const reasoning = document.querySelector("#reasoning");
+
+    // One conversation per page load. Reloading starts a fresh session.
+    const messages = [];
+
+    system.value = localStorage.getItem("systemPrompt") || "";
+    reasoning.value = localStorage.getItem("thinkingLevel") in MAX_TOKENS ? localStorage.getItem("thinkingLevel") : "off";
+    system.addEventListener("input", () => localStorage.setItem("systemPrompt", system.value));
+    reasoning.addEventListener("change", () => localStorage.setItem("thinkingLevel", reasoning.value));
+
+    function addMessage(role, text) {
+      const element = document.createElement("div");
+      element.className = `message ${role}`;
+      element.textContent = text;
+      chat.append(element);
+      chat.scrollTop = chat.scrollHeight;
+      return element;
+    }
+
+    function addAssistantMessage() {
+      const element = document.createElement("div");
+      element.className = "message assistant";
+      const thoughts = document.createElement("div");
+      thoughts.className = "reasoning";
+      thoughts.hidden = true;
+      const content = document.createElement("div");
+      content.className = "pending";
+      content.textContent = "正在等待第一個字元的回覆…";
+      element.append(thoughts, content);
+      chat.append(element);
+      chat.scrollTop = chat.scrollHeight;
+      return { element, thoughts, content };
+    }
+
+    // Server-sent events arrive as "data: {...}" chunks. The endpoint may also send
+    // ": status={...}" comment lines while a cold worker starts.
+    function applyEvent(line, target) {
+      if (line.startsWith(":")) {
+        const payload = line.slice(1).trim().replace(/^status=/, "");
+        try {
+          const state = JSON.parse(payload);
+          if (state.message) status.textContent = state.message;
+        } catch {}
+        return;
+      }
+      if (!line.startsWith("data:")) return;
+      const payload = line.slice(5).trim();
+      if (!payload || payload === "[DONE]") return;
+
+      const delta = (JSON.parse(payload).choices || [{}])[0].delta || {};
+      if (delta.reasoning) {
+        target.thoughts.hidden = false;
+        target.thoughts.textContent += delta.reasoning;
+        chat.scrollTop = chat.scrollHeight;
+      }
+      if (delta.content) {
+        if (target.content.classList.contains("pending")) {
+          target.content.classList.remove("pending");
+          target.content.textContent = "";
+          status.textContent = "";
+        }
+        target.content.textContent += delta.content;
+        chat.scrollTop = chat.scrollHeight;
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const text = prompt.value.trim();
+      if (!text) return;
+
+      messages.push({ role: "user", content: text });
+      addMessage("user", text);
+      prompt.value = "";
+      send.disabled = true;
+      status.classList.add("busy");
+      status.textContent = "正在啟動模型，冷啟動可能需要幾分鐘。";
+
+      const target = addAssistantMessage();
+      const effort = reasoning.value;
+
+      const systemPrompt = system.value.trim();
+      const request = systemPrompt
+        ? [{ role: "system", content: systemPrompt }, ...messages]
+        : messages;
+
+      const chatTemplateKwargs = effort === "off"
+        ? { enable_thinking: false, preserve_thinking: false }
+        : { enable_thinking: true, reasoning_effort: effort, preserve_thinking: false };
+
+      try {
+        const response = await fetch(`${API}/chat/completions`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            model: MODEL,
+            messages: request,
+            stream: true,
+            max_tokens: MAX_TOKENS[effort],
+            chat_template_kwargs: chatTemplateKwargs,
+          }),
+        });
+
+        if (!response.ok) {
+          const body = await response.text();
+          let message = body;
+          try { message = JSON.parse(body).error?.message || body; } catch {}
+          throw new Error(message || `HTTP ${response.status}`);
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+          for (const line of lines) applyEvent(line.trim(), target);
+          if (done) break;
+        }
+        if (buffer.trim()) applyEvent(buffer.trim(), target);
+
+        target.content.classList.remove("pending");
+        if (!target.content.textContent) target.content.textContent = "（未收到最終回答）";
+        messages.push({ role: "assistant", content: target.content.textContent });
+        status.textContent = "完成。工作站保持運行時，後續回覆會很快。";
+      } catch (error) {
+        target.content.classList.remove("pending");
+        target.element.classList.add("error");
+        target.content.textContent = `請求失敗：${error.message}`;
+        status.textContent = "推論服務未完成此請求。";
+      } finally {
+        status.classList.remove("busy");
+        send.disabled = false;
+        prompt.focus();
+      }
+    });
+
+    addMessage("assistant", INTRO);
+    prompt.focus();
+  </script>
+</body>
+</html>
